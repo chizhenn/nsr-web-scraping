@@ -1,41 +1,33 @@
-# NSR Malaysia Web Scraper
+# MMC Doctor Scraper
 
-Scrapes specialist information from the National Specialist Register (NSR) Malaysia website (https://www.nsr.org.my/list11.asp).
+A Python scraper that extracts registered doctor information from the [Malaysian Medical Council (MMC)](https://merits.mmc.gov.my/search) website, using concurrent requests for large-scale collection.
 
-## Features
+## Data Collected
+- Full name, qualification and institution
+- Provisional and full registration numbers and dates
+- Place(s) of practice with APC details
 
-- Extracts comprehensive specialist data including credentials, practice locations, and qualifications
-- Concurrent scraping for faster performance
-- Automatic caching to resume interrupted scrapes
-- Progress tracking with batch saving
-- Exports data to CSV & JSON format
+**Output:** `mmc_doctors.json` and `mmc_doctors.csv`
 
-## Installation
+## How It Works
+1. **Collect links:** fetches all search-result pages concurrently to gather doctor profile URLs.
+2. **Parse profiles:** processes profiles in concurrent batches and extracts each doctor's details.
+3. **Save:** exports the results to JSON and CSV.
 
-```bash
-pip install -r requirements.txt
-```
+Built with `ThreadPoolExecutor` for concurrency, plus configurable workers and delay.
 
 ## Usage
+| Mode | Command |
+|---|---|
+| Test (first 3 doctors) | `python mmc_scraper.py --test` |
+| Default (10 workers, 0.5s delay) | `python mmc_scraper.py` |
+| Safer (lower blocking risk) | `python mmc_scraper.py --workers 5 --delay 1.0` |
+| Faster (higher blocking risk) | `python mmc_scraper.py --fast` |
 
-**Fast mode (recommended):**
-```bash
-python nsr_scraper.py --fast --workers 15 --delay 0.5
-```
+## Requirements
+Python 3.8+, `requests`, `beautifulsoup4`, `pandas`
 
-## Options
-
-- `--fast` - Use concurrent scraping (recommended)
-- `--workers N` - Number of concurrent workers (default: 10)
-- `--delay N` - Delay between requests in seconds (default: 0.5)
-- `--batch-size N` - Batch size for progress saving (default: 1000)
-- `--no-cache` - Disable caching
-
-## Output
-
-Saves `nsr_specialists.csv` & `nsr_specialists.json` with the following fields:
-- index
-- nsr_no, title, name, gender, field_of_practice, email
-- clinic (name & address)
-- basic_degree (basic_degree, awarding_body, year_of_award)
-- specialist_degree (specialist_degree, awarding_body, year_of_award)
+## Notes
+- Always run `--test` before a full scrape.
+- A full scrape can take several hours. Use the safer settings for long runs.
+- Selectors may need updating if the website structure changes.
